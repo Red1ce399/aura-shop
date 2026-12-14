@@ -1,0 +1,96 @@
+import type { Dictionary } from "./ru";
+
+// Польский
+const pl: Dictionary = {
+  meta: {
+    title: "AURA — farby, powłoki i narzędzia malarskie w Taszkencie",
+    description: "Farby wewnętrzne i elewacyjne, tynki dekoracyjne, narzędzia i sprzęt. Barwienie, dostawa w Taszkencie, cashback w punktach.",
+  },
+  common: {
+    currency: "sum", home: "Strona główna", catalog: "Katalog", search: "Szukaj", searchPlaceholder: "Szukaj produktów, marek i kodów",
+    showAll: "Zobacz wszystko", more: "Więcej", back: "Wstecz", close: "Zamknij", save: "Zapisz", cancel: "Anuluj", delete: "Usuń",
+    loading: "Ładowanie…", required: "Pole wymagane", pieces: "szt.", total: "Razem", from: "od", to: "do", yes: "Tak", no: "Nie",
+    demo: "Wersja demo", notFoundTitle: "Nie znaleziono strony", notFoundText: "Mogła zostać usunięta lub adres jest błędny.",
+    toHome: "Na stronę główną", errorTitle: "Coś poszło nie tak", retry: "Spróbuj ponownie",
+  },
+  header: {
+    city: "Taszkent", callback: "Oddzwonimy", promo: "Do 5% cashbacku w punktach · Darmowa dostawa od 500 000 sum",
+    favorites: "Ulubione", compare: "Porównaj", cart: "Koszyk", account: "Konto", login: "Zaloguj", menu: "Menu", language: "Język",
+    allCategories: "Wszystkie kategorie", brands: "Marki", sale: "Promocje", novelties: "Nowości", tinting: "Barwienie", loyalty: "Punkty",
+  },
+  footer: {
+    customers: "Dla klientów", documents: "Dokumenty", contacts: "Kontakt", subscribeTitle: "Promocje i nowości jako pierwszy",
+    subscribePlaceholder: "Telefon lub e-mail", subscribeButton: "Subskrybuj", subscribeDone: "Dziękujemy! Subskrypcja aktywna.",
+    subscribeConsent: "Subskrybując, akceptujesz politykę prywatności", rights: "Wszelkie prawa zastrzeżone", news: "Aktualności",
+  },
+  home: {
+    heroKicker: "Kolor · Materiał · Przestrzeń", heroTitle1: "Przestrzeń zaczyna się", heroTitle2: "od odcienia.",
+    heroText: "Farby, powłoki dekoracyjne i profesjonalne narzędzia do wnętrz, elewacji i inwestycji każdej skali.",
+    heroCta: "Przejdź do katalogu", heroCta2: "Dobierz kolor", textureKicker: "Kolekcja faktur", textureTitle1: "Dotykowy", textureTitle2: "minimalizm.",
+    textureText: "Jedwab, piasek i beton — powłoki zmieniające się wraz ze światłem.", textureCta: "Zobacz faktury", categoriesKicker: "Nawigacja po katalogu",
+    categoriesTitle: "Znajdź coś dla siebie", productsKicker: "Wybór AURA", productsTitle: "Teraz popularne", tabHits: "Hity", tabNew: "Nowości", tabSale: "Rabaty",
+    productOfDay: "Produkt dnia", deliveryTitle1: "Materiały dziś.", deliveryTitle2: "Efekt na lata.",
+    deliveryText: "Dostawa w Taszkencie w 2–3 godziny. Porada technologa, obliczenie zużycia i komputerowe barwienie.",
+    loyaltyKicker: "Program lojalnościowy", loyaltyTitle: "Do 5% cashbacku", loyaltyText: "Zbieraj punkty za każde zakupy i płać nimi do 30% zamówienia.",
+    loyaltyCta: "Jak to działa", brandsTitle: "Marki", newsTitle: "Aktualności i usługi", advantages1: "Ponad 1 000 produktów na stanie",
+    advantages2: "Barwienie — ponad 10 000 odcieni", advantages3: "Dostawa w dniu zamówienia", advantages4: "Hurt i specjalne warunki dla fachowców",
+  },
+  catalog: {
+    title: "Katalog", subcategories: "Podkategorie", products: "Produktów", filters: "Filtry", price: "Cena, sum", brand: "Marka", color: "Kolor",
+    finish: "Stopień połysku", country: "Kraj", inStock: "Tylko dostępne", onlySale: "Z rabatem", onlyNew: "Nowości", apply: "Pokaż", reset: "Wyczyść",
+    sort: "Sortowanie", sortPopular: "Popularność", sortPriceAsc: "Od najtańszych", sortPriceDesc: "Od najdroższych", sortNew: "Najnowsze", sortName: "Nazwa",
+    sortDiscount: "Wysokość rabatu", perPage: "Na stronie", nothingFound: "Nic nie znaleziono", nothingFoundHint: "Spróbuj zmienić filtry lub zapytanie.",
+    searchTitle: "Wyniki wyszukiwania", searchFor: "dla „{q}”", brandsTitle: "Marki", brandProducts: "Produkty marki", saleTitle: "Promocje i rabaty",
+    newTitle: "Nowości", prev: "Poprzednia", next: "Następna", faq: "Częste pytania",
+  },
+  product: {
+    inStock: "Dostępny", fewLeft: "Ostatnie sztuki", outOfStock: "Niedostępny", addToCart: "Do koszyka", inCart: "W koszyku", added: "Dodano do koszyka",
+    buyOneClick: "Kup jednym kliknięciem", toCompare: "Porównaj", inCompare: "W porównaniu", toFavorites: "Do ulubionych", inFavorites: "W ulubionych",
+    sku: "Kod", brand: "Marka", packing: "Opakowanie", quantity: "Ilość", description: "Opis", usage: "Zastosowanie", specs: "Parametry", reviews: "Opinie",
+    accessories: "Kupowane razem", similar: "Podobne produkty", tintable: "Możliwe barwienie", tintColor: "Kod koloru (NCS, RAL)", new: "Nowość", sale: "Rabat",
+    cashback: "Punkty: +{n}", pricePer: "Cena za {unit}", share: "Udostępnij", delivery: "Dostawa w Taszkencie w dniu zamówienia, gratis od 500 000 sum",
+    noReviews: "Brak opinii. Bądź pierwszy!", writeReview: "Napisz opinię", yourName: "Imię", yourRating: "Ocena", yourReview: "Opinia", sendReview: "Wyślij",
+    reviewSent: "Dziękujemy! Opinia pojawi się po moderacji.", endsIn: "Promocja do {date}", oneClickTitle: "Szybkie zamówienie",
+    oneClickText: "Zostaw numer — doradca oddzwoni i złoży zamówienie.", oneClickDone: "Przyjęto! Numer zamówienia: {n}",
+  },
+  cart: {
+    title: "Koszyk", empty: "Koszyk jest pusty", emptyText: "Zajrzyj do katalogu.", toCatalog: "Do katalogu", item: "Produkt", price: "Cena", qty: "Ilość",
+    sum: "Wartość", remove: "Usuń", clear: "Wyczyść koszyk", subtotal: "Produkty", discount: "Rabat", delivery: "Dostawa", bonus: "Opłacono punktami",
+    total: "Razem", checkout: "Zamów", promo: "Kod rabatowy", promoApply: "Zastosuj", promoRemove: "Usuń", promoApplied: "Kod zastosowany",
+    useBonus: "Użyj punktów", bonusAvailable: "Dostępne punkty: {n}, można użyć do {max}", bonusLogin: "Zaloguj się, aby zbierać i wydawać punkty",
+    willEarn: "Punkty do zdobycia: {n}", freeDeliveryLeft: "Do darmowej dostawy brakuje {sum}", freeDelivery: "Darmowa dostawa w Taszkencie", autoDiscount: "Promocja", bonusSpend: "Wykorzystujemy punkty: {n}", promoNotFound: "Nie znaleziono kodu rabatowego", promoExpired: "Kod rabatowy wygasł", promoLimit: "Limit użyć kodu został wyczerpany", promoMinAmount: "Kod obowiązuje przy zamówieniu od {sum}", promoFirstOrder: "Kod obowiązuje tylko przy pierwszym zamówieniu", promoUsed: "Ten kod został już przez Ciebie użyty", promoWholesale: "Kod tylko dla klientów hurtowych — zaloguj się", promoNotApplicable: "Kod nie dotyczy produktów w koszyku", goToCart: "Przejdź do koszyka", stockLimit: "W magazynie tylko {n} szt.",
+  },
+  checkout: {
+    title: "Składanie zamówienia", contacts: "Dane kontaktowe", name: "Imię i nazwisko", phone: "Telefon", email: "E-mail (opcjonalnie)",
+    deliveryTitle: "Sposób dostawy", PICKUP: "Odbiór w sklepie", COURIER: "Kurier w Taszkencie", EXPRESS: "Ekspres w 2–3 godziny", REGION: "Dostawa do regionów",
+    free: "gratis", regionNote: "koszt wyliczy doradca", city: "Miasto", address: "Adres", comment: "Komentarz do zamówienia", paymentTitle: "Sposób płatności",
+    paymentNote: "Płatność przy odbiorze lub na fakturę — płatności online nie są dostępne w wersji demo.", CASH: "Gotówka", CARD: "Karta", CLICK: "Click",
+    BANK_TRANSFER: "Przelew dla firm", consent: "Wyrażam zgodę na przetwarzanie danych osobowych i akceptuję warunki oferty publicznej",
+    submit: "Potwierdź zamówienie", successTitle: "Zamówienie złożone!", successText: "Numer zamówienia {n}. Doradca skontaktuje się w celu potwierdzenia.",
+    successAccount: "Status zamówienia sprawdzisz na koncie.", continue: "Kontynuuj zakupy", errBonus: "Za mało punktów — odśwież koszyk", summary: "Twoje zamówienie", errName: "Podaj imię", errEmail: "Sprawdź e-mail", errAddress: "Podaj adres dostawy", errStock: "Część produktów się skończyła — sprawdź ilości w koszyku", errEmpty: "Koszyk jest pusty",
+  },
+  account: {
+    title: "Moje konto", profile: "Profil", orders: "Moje zamówienia", bonuses: "Punkty", favorites: "Ulubione", addresses: "Adresy", logout: "Wyloguj",
+    hello: "Dzień dobry, {name}!", noOrders: "Brak zamówień", order: "Zamówienie", date: "Data", status: "Status", sum: "Kwota", details: "Szczegóły zamówienia",
+    balance: "Saldo punktów", level: "Twój poziom", nextLevel: "Do poziomu „{level}” brakuje {sum}", maxLevel: "Masz najwyższy poziom",
+    history: "Historia punktów", expires: "wygasną {date}", noFavorites: "Brak ulubionych", addAddress: "Dodaj adres", addressTitle: "Nazwa (Dom, Biuro…)",
+    makeDefault: "Ustaw jako główny", default: "Główny", saved: "Zapisano", wholesale: "Klient hurtowy", deleteAccount: "Usuń konto",
+    deleteConfirm: "Usunąć konto i wszystkie dane osobowe? Tej operacji nie można cofnąć.", changePassword: "Zmień hasło", currentPassword: "Obecne hasło", newPassword: "Nowe hasło", passwordChanged: "Hasło zmienione. Inne urządzenia zostały wylogowane.", errCurrentPassword: "Nieprawidłowe hasło", errLimit: "Można zapisać maksymalnie 10 adresów", errStaff: "Konto pracownika może usunąć tylko administrator", street: "Ulica, numer", apartment: "Mieszkanie / biuro", addressComment: "Komentarz dla kuriera", city: "Miasto", noAddresses: "Brak adresów", noBonuses: "Brak operacji na punktach", lifetime: "Suma zakupów", deleteText: "Zamówienia pozostaną w sklepie do celów księgowych, ale bez imienia, telefonu i adresu. Punkty, adresy i ulubione zostaną usunięte.", deletePassword: "Wpisz hasło, aby potwierdzić", email: "E-mail", recentOrders: "Ostatnie zamówienia", allOrders: "Wszystkie zamówienia", open: "Otwórz", entryTypes: { EARNED: "Naliczenie", SPENT: "Wykorzystanie", EXPIRED: "Wygaśnięcie", ADJUSTMENT: "Korekta", REFUNDED: "Zwrot", },
+  },
+  orderStatus: { NEW: "Nowe", CONFIRMED: "Potwierdzone", PROCESSING: "W kompletacji", READY_FOR_DELIVERY: "Gotowe do odbioru", DELIVERING: "W doręczeniu", COMPLETED: "Zrealizowane", CANCELLED: "Anulowane" },
+  auth: {
+    loginTitle: "Logowanie", registerTitle: "Rejestracja", phone: "Numer telefonu", password: "Hasło", password2: "Powtórz hasło", name: "Imię",
+    login: "Zaloguj", register: "Zarejestruj się", noAccount: "Nie masz konta?", haveAccount: "Masz już konto?", toRegister: "Zarejestruj się", toLogin: "Zaloguj",
+    consent: "Wyrażam zgodę na przetwarzanie danych osobowych", welcomeBonus: "+20 000 punktów powitalnych przy rejestracji",
+    errInvalid: "Nieprawidłowy telefon lub hasło", errPhoneTaken: "Ten numer jest już zarejestrowany", errPasswordShort: "Hasło — minimum 6 znaków",
+    errPasswordMatch: "Hasła nie są zgodne", errPhone: "Podaj numer w formacie +998 XX XXX XX XX", errConsent: "Wymagana zgoda na przetwarzanie danych",
+    errBlocked: "Konto zablokowane", loginText: "Zaloguj się numerem telefonu i hasłem.", registerText: "Załóż konto, aby zbierać punkty i widzieć historię zamówień.", demoHint: "Dostęp demo: +998 90 123 45 67, hasło demo123",
+  },
+  loyalty: { title: "Program lojalnościowy", levels: "Poziomy", from: "od {sum}", cashback: "cashback {n}%", rules: "Pełny regulamin programu", intro: "Kupuj farby i narzędzia, zbieraj punkty i płać nimi za kolejne zamówienia. 1 punkt = 1 sum.", howTitle: "Jak to działa", earnTitle: "Zbieraj", earnText: "Cashback w punktach naliczamy po realizacji zamówienia — od 1 do 5% zależnie od poziomu. Dostawa i część opłacona punktami nie są liczone.", spendTitle: "Wydawaj", spendText: "Płać punktami do {percent}% wartości produktów. Punkty łączą się z promocjami i kodami rabatowymi.", expireTitle: "Pamiętaj", expireText: "Punkty są ważne {days} dni od naliczenia, potem wygasają.", levelsText: "Poziom zależy od łącznej kwoty zrealizowanych zamówień i rośnie automatycznie.", wholesaleTitle: "Dla fachowców i ekip", wholesaleText: "Klienci hurtowi mają stały rabat {n}% na cały asortyment (nie łączy się z promocjami — obowiązuje najlepsza cena).", joinCta: "Zaloguj się lub zarejestruj", },
+  compare: { title: "Porównanie produktów", empty: "Dodaj produkty do porównania z katalogu", clear: "Wyczyść", param: "Parametr", remove: "Usuń", price: "Cena", limitNote: "Można porównać maksymalnie {n} produkty jednocześnie", },
+  callback: { title: "Oddzwońcie do mnie", text: "Zostaw numer — oddzwonimy w ciągu 15 minut w godzinach pracy.", name: "Imię", phone: "Telefon", topic: "Pytanie (opcjonalnie)", submit: "Czekam na telefon", done: "Dziękujemy! Wkrótce oddzwonimy." },
+  legal: { updated: "Zaktualizowano", version: "Wersja", ruOnly: "Treść dokumentu jest dostępna tylko w języku rosyjskim." },
+  cookie: { text: "Używamy plików cookie do obsługi koszyka i konta.", accept: "Rozumiem", policy: "Więcej" },
+};
+
+export default pl;

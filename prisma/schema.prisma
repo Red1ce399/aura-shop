@@ -1,0 +1,574 @@
+// Схема базы данных демо-магазина. СУБД — SQLite (файл prisma/dev.db).
+// Суммы хранятся в целых сумах (Int), без копеек.
+// Поля translations (Json) хранят переводы контента: { "en": { "name": "..." }, "zh": {...} }.
+// Если перевода нет — показывается русский текст из основного поля.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────── Справочники статусов ─────────────
+
+enum UserRole {
+  CUSTOMER
+  MANAGER
+  ADMIN
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum DiscountType {
+  PERCENT // процент от цены
+  FIXED // фиксированная сумма в сумах
+}
+
+enum DiscountScope {
+  PRODUCT // акция на конкретный товар
+  CATEGORY // на категорию (включая подкатегории)
+  BRAND // на бренд
+  ORDER // на весь заказ (промокоды)
+}
+
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  PROCESSING
+  READY_FOR_DELIVERY
+  DELIVERING
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+}
+
+// Способ оплаты — только информация, онлайн-оплаты в демо нет
+enum PaymentMethod {
+  CASH
+  CARD
+  CLICK
+  BANK_TRANSFER
+}
+
+enum DeliveryMethod {
+  PICKUP // самовывоз
+  COURIER // курьер по Ташкенту
+  EXPRESS // экспресс 2–3 часа
+  REGION // доставка в область
+}
+
+enum LoyaltyEntryType {
+  EARNED // начислено за заказ
+  SPENT // списано при оплате
+  EXPIRED // сгорело
+  ADJUSTMENT // ручная корректировка админом
+  REFUNDED // возврат баллов при отмене заказа
+}
+
+enum AdminAction {
+  CREATE
+  UPDATE
+  DELETE
+  PUBLISH
+  UNPUBLISH
+  PRICE_CHANGE
+  STOCK_CHANGE
+  STATUS_CHANGE
+  LOYALTY_ADJUST
+}
+
+enum RequestStatus {
+  NEW
+  IN_PROGRESS
+  DONE
+}
+
+// ───────────── Пользователи и вход ─────────────
+
+model User {
+  id             String         @id @default(cuid())
+  phone          String         @unique // логин, формат +998XXXXXXXXX
+  passwordHash   String
+  name           String
+  email          String?
+  role           UserRole       @default(CUSTOMER)
+  isWholesale    Boolean        @default(false) // оптовый клиент (строители, подрядчики)
+  isBlocked      Boolean        @default(false)
+  loyaltyLevelId String?
+  loyaltyLevel   LoyaltyLevel?  @relation(fields: [loyaltyLevelId], references: [id], onDelete: SetNull)
+  loyaltyBalance Int            @default(0) // текущий остаток баллов
+  lifetimeSpend  Int            @default(0) // сумма выполненных заказов — от неё зависит уровень
+  locale         String         @default("ru")
+  consentAt      DateTime? // когда дал согласие на обработку ПДн
+  consentVersion String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  sessions       Session[]
+  addresses      Address[]
+  orders         Order[]
+  loyaltyEntries LoyaltyEntry[]
+  favorites      Favorite[]
+  reviews        Review[]
+  adminLogs      AdminLog[]
+  carts          Cart[]
+}
+
+// Сессия входа: токен лежит в httpOnly-cookie
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String // «Дом», «Объект на Чиланзаре»
+  city      String   @default("Ташкент")
+  street    String
+  apartment String?
+  comment   String?
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// ───────────── Каталог ─────────────
+
+model Brand {
+  id           String     @id @default(cuid())
+  name         String     @unique
+  slug         String     @unique
+  country      String?
+  description  String?
+  logoUrl      String?
+  translations Json?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  products     Product[]
+  discounts    Discount[]
+}
+
+// Дерево категорий (до 3 уровней): parentId = null — корневая
+model Category {
+  id             String     @id @default(cuid())
+  name           String
+  slug           String     @unique
+  description    String?
+  seoText        String? // текст под списком товаров
+  imageUrl       String?
+  icon           String? // имя иконки lucide для меню
+  sortOrder      Int        @default(0)
+  isVisible      Boolean    @default(true)
+  parentId       String?
+  parent         Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children       Category[] @relation("CategoryTree")
+  translations   Json?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  products       Product[]
+  discounts      Discount[]
+
+  @@index([parentId, sortOrder])
+}
+
+model Product {
+  id               String             @id @default(cuid())
+  name             String
+  slug             String             @unique
+  sku              String             @unique
+  shortDescription String?
+  description      String?
+  usage            String? // способ применения
+  country          String?
+  status           ProductStatus      @default(DRAFT)
+  isNew            Boolean            @default(false)
+  isFeatured       Boolean            @default(false) // показывать на главной
+  isTintable       Boolean            @default(false) // доступна колеровка
+  isProductOfDay   Boolean            @default(false)
+  sortOrder        Int                @default(0)
+  ratingAvg        Float              @default(0)
+  ratingCount      Int                @default(0)
+  seoTitle         String?
+  seoDescription   String?
+  translations     Json?
+  brandId          String
+  brand            Brand              @relation(fields: [brandId], references: [id])
+  categoryId       String
+  category         Category           @relation(fields: [categoryId], references: [id])
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  variants         ProductVariant[]
+  images           ProductImage[]
+  attributes       ProductAttribute[]
+  discounts        Discount[]
+  orderItems       OrderItem[]
+  reviews          Review[]
+  favorites        Favorite[]
+  accessories      ProductRelation[]  @relation("RelationFrom")
+  accessoryOf      ProductRelation[]  @relation("RelationTo")
+
+  @@index([categoryId, status])
+  @@index([brandId, status])
+}
+
+// Модификация товара: объём/размер со своей ценой и остатком
+model ProductVariant {
+  id         String      @id @default(cuid())
+  productId  String
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku        String      @unique
+  label      String // «10 л», «60 см»
+  amount     Float? // число для фильтра и расчёта расхода (10)
+  unit       String? // «л», «кг», «мл», «см», «шт»
+  price      Int // базовая цена
+  oldPrice   Int? // зачёркнутая цена, если задана вручную
+  stock      Int         @default(0)
+  isDefault  Boolean     @default(false)
+  sortOrder  Int         @default(0)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  orderItems OrderItem[]
+  cartItems  CartItem[]
+  priceLog   PriceHistory[]
+
+  @@index([productId])
+}
+
+// История изменения цен (для журнала и графиков в админке)
+model PriceHistory {
+  id        String         @id @default(cuid())
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  oldPrice  Int
+  newPrice  Int
+  changedBy String? // id пользователя-админа
+  createdAt DateTime       @default(now())
+
+  @@index([variantId, createdAt])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  sortOrder Int     @default(0)
+}
+
+// Характеристика товара. code — машинное имя для фильтров (color, finish, coverage...)
+model ProductAttribute {
+  id           String  @id @default(cuid())
+  productId    String
+  product      Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  code         String
+  name         String
+  value        String
+  isFilterable Boolean @default(false)
+  sortOrder    Int     @default(0)
+  translations Json?
+
+  @@index([code, value])
+  @@index([productId])
+}
+
+// Сопутствующие товары («Аксессуары» в карточке)
+model ProductRelation {
+  id        String  @id @default(cuid())
+  fromId    String
+  toId      String
+  from      Product @relation("RelationFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to        Product @relation("RelationTo", fields: [toId], references: [id], onDelete: Cascade)
+  sortOrder Int     @default(0)
+
+  @@unique([fromId, toId])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  authorName String
+  rating     Int // 1..5
+  text       String
+  isApproved Boolean  @default(false) // публикуется после модерации
+  createdAt  DateTime @default(now())
+
+  @@index([productId, isApproved])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+}
+
+// ───────────── Скидки и промокоды ─────────────
+
+// Акция (code = null) применяется автоматически; промокод (code задан) — вводится в корзине.
+// Из нескольких подходящих автоматических акций берётся самая выгодная для покупателя.
+model Discount {
+  id              String          @id @default(cuid())
+  name            String
+  code            String?         @unique
+  description     String?
+  type            DiscountType
+  scope           DiscountScope
+  value           Int // процент или сумма
+  minOrderAmount  Int?
+  maxDiscount     Int? // потолок скидки в сумах
+  usageLimit      Int? // общий лимит использований промокода
+  perUserLimit    Int? // лимит на одного клиента
+  usageCount      Int             @default(0)
+  firstOrderOnly  Boolean         @default(false)
+  wholesaleOnly   Boolean         @default(false)
+  badge           String? // текст плашки: «Акция ограничена!»
+  startsAt        DateTime
+  endsAt          DateTime?
+  isActive        Boolean         @default(true)
+  productId       String?
+  categoryId      String?
+  brandId         String?
+  product         Product?        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category        Category?       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  brand           Brand?          @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  translations    Json?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  orderDiscounts  OrderDiscount[]
+
+  @@index([isActive, startsAt, endsAt])
+}
+
+// ───────────── Лояльность ─────────────
+
+// Уровень программы лояльности (настраивается в админке)
+model LoyaltyLevel {
+  id              String   @id @default(cuid())
+  code            String   @unique // START, SILVER, GOLD, PLATINUM
+  name            String
+  minSpend        Int // порог суммы покупок
+  cashbackPercent Float // % кешбэка баллами
+  color           String? // цвет бейджа
+  sortOrder       Int      @default(0)
+  translations    Json?
+  users           User[]
+}
+
+// Движение баллов. 1 балл = 1 сум.
+model LoyaltyEntry {
+  id          String           @id @default(cuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        LoyaltyEntryType
+  amount      Int // + начисление, − списание
+  description String
+  orderId     String?
+  expiresAt   DateTime? // для начислений: когда сгорят
+  createdAt   DateTime         @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// ───────────── Корзина и заказы ─────────────
+
+// Корзина привязана к cookie (гость) и/или к пользователю
+model Cart {
+  id        String     @id @default(cuid())
+  token     String     @unique
+  userId    String?
+  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  promoCode String?
+  bonusToSpend Int     @default(0)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  items     CartItem[]
+}
+
+model CartItem {
+  id        String         @id @default(cuid())
+  cartId    String
+  cart      Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity  Int
+  tintColor String? // код цвета, если нужна колеровка
+
+  @@unique([cartId, variantId])
+}
+
+model Order {
+  id             String          @id @default(cuid())
+  number         String          @unique // KP-000123
+  userId         String? // null — гостевой заказ / «купить в 1 клик»
+  user           User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status         OrderStatus     @default(NEW)
+  paymentStatus  PaymentStatus   @default(PENDING)
+  paymentMethod  PaymentMethod   @default(CASH)
+  deliveryMethod DeliveryMethod  @default(PICKUP)
+  isOneClick     Boolean         @default(false)
+  customerName   String
+  customerPhone  String
+  customerEmail  String?
+  city           String?
+  address        String?
+  comment        String?
+  managerNote    String? // внутренняя заметка менеджера
+  subtotal       Int // сумма по базовым ценам
+  discountTotal  Int             @default(0) // скидки по акциям и промокоду
+  deliveryCost   Int             @default(0)
+  bonusSpent     Int             @default(0)
+  bonusEarned    Int             @default(0) // начисляется при статусе COMPLETED
+  total          Int
+  promoCode      String?
+  locale         String          @default("ru")
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  items          OrderItem[]
+  discounts      OrderDiscount[]
+  statusHistory  OrderStatusLog[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+// Позиция заказа хранит снимок названия и цены на момент покупки
+model OrderItem {
+  id        String          @id @default(cuid())
+  orderId   String
+  order     Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  name      String
+  variantLabel String
+  sku       String
+  basePrice Int
+  price     Int // цена со скидкой
+  quantity  Int
+  total     Int
+  tintColor String?
+}
+
+model OrderDiscount {
+  id         String   @id @default(cuid())
+  orderId    String
+  discountId String
+  name       String
+  amount     Int
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  discount   Discount @relation(fields: [discountId], references: [id])
+
+  @@unique([orderId, discountId])
+}
+
+model OrderStatusLog {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    OrderStatus
+  comment   String?
+  changedBy String?
+  createdAt DateTime    @default(now())
+
+  @@index([orderId])
+}
+
+// ───────────── Контент ─────────────
+
+// Информационные и юридические страницы (политика, оферта, доставка…)
+model Page {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String
+  content      String // Markdown
+  isLegal      Boolean  @default(false)
+  isPublished  Boolean  @default(true)
+  showInFooter Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  version      String? // версия документа (для согласий)
+  translations Json?
+  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @default(now())
+}
+
+model NewsPost {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String
+  excerpt      String?
+  content      String
+  imageUrl     String?
+  isPublished  Boolean  @default(true)
+  publishedAt  DateTime @default(now())
+  translations Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// Заявки: обратный звонок, консультация, расчёт сметы
+model CallbackRequest {
+  id        String        @id @default(cuid())
+  name      String
+  phone     String
+  topic     String? // о чём заявка / ссылка на товар
+  status    RequestStatus @default(NEW)
+  createdAt DateTime      @default(now())
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  contact   String   @unique // email или телефон
+  createdAt DateTime @default(now())
+}
+
+// ───────────── Настройки и журнал ─────────────
+
+// Настройки магазина ключ-значение: стоимость доставки, правила баллов, контакты
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model AdminLog {
+  id         String      @id @default(cuid())
+  userId     String
+  user       User        @relation(fields: [userId], references: [id])
+  action     AdminAction
+  entity     String // Product, Discount, Order…
+  entityId   String
+  summary    String // человекочитаемое описание
+  beforeJson Json?
+  afterJson  Json?
+  createdAt  DateTime    @default(now())
+
+  @@index([entity, entityId, createdAt])
+  @@index([createdAt])
+}
