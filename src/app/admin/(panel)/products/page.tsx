@@ -22,7 +22,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const page = Math.max(1, Number(sp.page) || 1);
 
   const where: Prisma.ProductWhereInput = {
-    ...(q ? { OR: [{ name: { contains: q } }, { sku: { contains: q.toUpperCase() } }, { variants: { some: { sku: { contains: q.toUpperCase() } } } }] } : {}),
+    ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q.toUpperCase(), mode: "insensitive" } }, { variants: { some: { sku: { contains: q.toUpperCase(), mode: "insensitive" } } } }] } : {}),
     ...(sp.category ? { categoryId: { in: await getDescendantIds(sp.category) } } : {}),
     ...(sp.brand ? { brandId: sp.brand } : {}),
     ...(status ? { status } : {}),

@@ -19,7 +19,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   const where: Prisma.UserWhereInput = {
     ...base,
     ...(sp.f === "wholesale" ? { isWholesale: true } : sp.f === "blocked" ? { isBlocked: true } : {}),
-    ...(q ? { OR: [{ name: { contains: q } }, { email: { contains: q } }, ...(digits.length >= 4 ? [{ phone: { contains: digits } }] : [])] } : {}),
+    ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }, ...(digits.length >= 4 ? [{ phone: { contains: digits } }] : [])] } : {}),
   };
   const [users, total, counts] = await Promise.all([
     prisma.user.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * PER, take: PER, include: { loyaltyLevel: { select: { name: true, color: true } }, _count: { select: { orders: true } } } }),

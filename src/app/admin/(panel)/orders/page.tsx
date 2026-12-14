@@ -20,7 +20,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const where: Prisma.OrderWhereInput = {
     ...(status ? { status } : {}),
     ...(q
-      ? { OR: [{ number: { contains: q.toUpperCase() } }, { customerName: { contains: q } }, ...(digits.length >= 4 ? [{ customerPhone: { contains: digits } }] : [])] }
+      ? { OR: [{ number: { contains: q.toUpperCase(), mode: "insensitive" } }, { customerName: { contains: q, mode: "insensitive" } }, ...(digits.length >= 4 ? [{ customerPhone: { contains: digits } }] : [])] }
       : {}),
   };
   const [orders, total, counts] = await Promise.all([

@@ -1,4 +1,4 @@
-// Схема базы данных демо-магазина. СУБД — SQLite (файл prisma/dev.db).
+// Схема базы данных демо-магазина. СУБД — PostgreSQL (на хостинге — Neon через Vercel).
 // Суммы хранятся в целых сумах (Int), без копеек.
 // Поля translations (Json) хранят переводы контента: { "en": { "name": "..." }, "zh": {...} }.
 // Если перевода нет — показывается русский текст из основного поля.
@@ -8,8 +8,10 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  // Пул соединений — для сайта, прямое подключение — для создания таблиц
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 // ───────────── Справочники статусов ─────────────

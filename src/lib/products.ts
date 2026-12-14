@@ -162,11 +162,12 @@ export async function listProducts(base: BaseQuery, f: ListingFilters, lang: Loc
     // Поиск по названию, артикулу, бренду и описанию (SQLite LIKE регистронезависим для латиницы;
     // для кириллицы дополнительно ищем варианты с заглавной первой буквой)
     const q = base.q.trim();
-    const variants = [...new Set([q, q.toLowerCase(), q.charAt(0).toUpperCase() + q.slice(1).toLowerCase()])];
-    where.OR = variants.flatMap((v) => [
-      { name: { contains: v } }, { sku: { contains: v } }, { shortDescription: { contains: v } },
-      { brand: { name: { contains: v } } }, { variants: { some: { sku: { contains: v } } } },
-    ]);
+    // PostgreSQL: поиск без учёта регистра («краска» найдёт «Краска»)
+    const text = { contains: q, mode: "insensitive" as const };
+    where.OR = [
+      { name: text }, { sku: text }, { shortDescription: text },
+      { brand: { name: text } }, { variants: { some: { sku: text } } },
+    ];
   }
 
   const rows = await prisma.product.findMany({ where, include: cardInclude });
