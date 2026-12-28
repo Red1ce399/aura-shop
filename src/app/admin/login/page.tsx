@@ -21,10 +21,7 @@ export default async function AdminLoginPage() {
             <input name="password" type="password" required autoComplete="current-password" placeholder="Пароль" className="field" />
           </ActionForm>
         </div>
-        <div className="mt-6 space-y-1 rounded-xl bg-pearl p-3 text-xs text-muted">
-          <p>Демо-доступ администратора: +998 90 000 00 01 / admin123</p>
-          <p>Менеджер: +998 90 000 00 02 / manager123</p>
-        </div>
+        <p className="mt-6 text-xs text-muted">Вход только для сотрудников магазина.</p>
       </div>
     </main>
   );
